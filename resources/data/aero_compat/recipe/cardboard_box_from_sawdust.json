@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:dusts/wood"
+        },
+        {
+          "type": "neoforge:components",
+          "items": "mekanism:sawdust",
+          "components": {},
+          "strict": false
+        }
+      ]
+    }
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mekanism:cardboard_box"
+  }
+}
