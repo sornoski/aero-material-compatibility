@@ -1,6 +1,21 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "ingredients": [{"type":"neoforge:components","items":"mekanism:sawdust","components":{},"strict":false}],
-  "result": {"id":"ftbmaterials:saw_dust","count":1}
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "items": "mekanism:sawdust",
+      "components": {},
+      "strict": false
+    }
+  ],
+  "result": {
+    "id": "ftbmaterials:saw_dust",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "aero_compat:sawdust_enabled"
+    }
+  ]
 }

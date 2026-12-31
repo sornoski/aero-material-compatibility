@@ -1,22 +1,37 @@
-import json,zipfile,tomllib,struct
-from pathlib import Path
-from build import ROOT
-R=ROOT/'resources'
-j=ROOT.parent/'aero-material-compatibility-1.1.0.jar'
-m=tomllib.loads((R/'META-INF/neoforge.mods.toml').read_text())
-assert m['modLoader']=='lowcodefml' and m['mods'][0]['modId']=='aero_compat' and m['mods'][0]['version']=='1.1.0'
-assert {d['modId'] for d in m['dependencies']['aero_compat']}=={'minecraft','neoforge','mekanism','ftbmaterials'}
-recipe=R/'data/aero_compat/recipe'
-a=json.loads((recipe/'sawdust_to_pack.json').read_text())
-assert a['result']=={'id':'ftbmaterials:saw_dust','count':1}
-assert a['ingredients']==[{'type':'neoforge:components','items':'mekanism:sawdust','components':{},'strict':False}]
-b=json.loads((recipe/'cardboard_box_from_sawdust.json').read_text())
-assert b['pattern']==['##','##'] and b['result']=={'id':'mekanism:cardboard_box','count':1}
-assert b['key']['#']['children']==[{'tag':'c:dusts/wood'},a['ingredients'][0]]
-for tag in (R/'data/c/tags/item/dusts').glob('*.json'):
- assert json.loads(tag.read_text())=={'replace':False,'values':['mekanism:sawdust','ftbmaterials:saw_dust']}
-assert struct.unpack('>II',(R/'icon.png').read_bytes()[16:24])==(400,400)
-with zipfile.ZipFile(j) as z:
- expected={p.relative_to(R).as_posix() for p in R.rglob('*') if p.is_file()}|{'LICENSE'}
- assert set(z.namelist())==expected and z.testzip() is None
-print('PASS: dependencies, metadata, scope, exact recipe inputs/results, tags, icon dimensions, archive CRC and entries')
+"""Validate published resources and artifact boundaries. Author: Sornoski; version: 1.2.0; contact: sornoski@gmail.com."""
+import json
+import struct
+import tomllib
+import zipfile
+from build import ROOT, VERSION
+
+resources = ROOT/'resources'
+metadata = tomllib.loads((resources/'META-INF/neoforge.mods.toml').read_text())
+assert metadata['modLoader']=='javafml'
+assert metadata['mods'][0]['modId']=='aero_compat'
+assert metadata['mods'][0]['version']==VERSION
+assert 'SCC' in metadata['mods'][0]['displayName']
+assert 'Super Cool Calculator' in metadata['mods'][0]['description']
+dependencies = {d['modId']:d for d in metadata['dependencies']['aero_compat']}
+assert set(dependencies)=={'minecraft','neoforge','mekanism','ftbmaterials','scc_machinery'}
+assert dependencies['scc_machinery']['type']=='optional'
+recipes = resources/'data/aero_compat/recipe'
+conversion = json.loads((recipes/'sawdust_to_pack.json').read_text())
+assert conversion['result']=={'id':'ftbmaterials:saw_dust','count':1}
+assert conversion['ingredients']==[{'type':'neoforge:components','items':'mekanism:sawdust','components':{},'strict':False}]
+cardboard = json.loads((recipes/'cardboard_box_from_sawdust.json').read_text())
+assert cardboard['pattern']==['##','##'] and cardboard['result']=={'id':'mekanism:cardboard_box','count':1}
+assert cardboard['key']['#']['children']==[{'tag':'c:dusts/wood'},conversion['ingredients'][0]]
+assert all(recipe['neoforge:conditions']==[{'type':'aero_compat:sawdust_enabled'}] for recipe in [conversion,cardboard])
+for path in (resources/'data/c/tags/item/dusts').glob('*.json'):
+    assert json.loads(path.read_text())=={'replace':False,'values':['mekanism:sawdust','ftbmaterials:saw_dust']}
+assert struct.unpack('>II',(resources/'icon.png').read_bytes()[16:24])==(400,400)
+assert tomllib.loads((ROOT/'defaultconfigs/aero_compat-server.toml').read_text())['sawdust']['enabled'] is True
+with zipfile.ZipFile(ROOT/'dist'/('scc-material-compatibility-'+VERSION+'.jar')) as archive:
+    expected = {p.relative_to(resources).as_posix() for p in resources.rglob('*') if p.is_file()}|{'LICENSE'}
+    classes = [n for n in archive.namelist() if n.endswith('.class')]
+    assert set(archive.namelist()) == expected|set(classes)
+    assert len(classes)==6 and all(n.startswith('dev/sornoski/scccompat/') for n in classes)
+    assert not any('test/' in n for n in classes)
+    assert archive.testzip() is None
+print('PASS: metadata, backward-compatible ID, scoped dependencies, conditional recipes, additive tags, default enabled policy, archive CRC and production-only class scope')

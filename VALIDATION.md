@@ -1,26 +1,17 @@
-# Version 1.1.0 stable validation
+# Validation: 1.2.0 beta
 
-Author: Sornoski. Contact: sornoski@gmail.com. Updated: 2026-12-30.
+Author: Sornoski. Contact: sornoski@gmail.com.
 
-The stable release retains the exact JAR published as the 1.1.0 beta. No recipe, tag, dependency, mod identifier or executable class was changed for promotion.
+Real NeoForge 21.1.268 dedicated-server tests used fresh disposable worlds, loopback-only networking and copies of installed dependency JARs: Minecraft 1.21.1, Mekanism 10.7.19.85, FTB Materials 21.1.4, SCC 1.7.3 and SCC: Calculated Machinery 1.1.3, plus required libraries. No production world or current client profile was modified.
 
-SHA-256: `5f7d83105683275724c1c394ec99c7ed7f6fc86431eed988f81fdcf4f0db938d`.
+- Enabled: 40 checks passed. Both compatibility recipes present; conversion rejects self-conversion; cardboard accepts legacy/canonical/mixed inputs. Actual Sawing Calculator finalization preserves planks and produces sawdust.
+- Disabled: 34 checks passed. Both compatibility recipes absent; 12 derived sawdust recipes expose no secondary output. Actual machine finalization preserves planks and produces no sawdust. Unrelated machine kinds and byproducts remain intact.
+- Baseline without our mod: passed. SCC Machinery derived recipes selected Mekanism sawdust. This identifies a reproducible mechanism, not the historical origin of each stored item.
+- Pure policy: eight assertions passed.
+- Archive/metadata: passed CRC, resources, conditional recipes, backward-compatible mod ID and production-only class checks.
 
-Validated environment: FTB Skies 2: Aero 1.19.0, Minecraft 1.21.1, NeoForge 21.1.268, Mekanism 10.7.19.85, FTB Materials 21.1.4; optional SCC 1.7.3.
+The probe mod and test classes are excluded from the release artifact. Build logs and integration-results.json are generated under ignored build/.
 
-Completed checks:
+Limits: this dependency subset is not a clean official Aero installation. Normal graphical client loading, multiplayer world join, JEI presentation and full-pack operation for 1.2.0 remain unverified. Version 1.2.0 is therefore beta. The prior 1.1.0 stable validation is described in the release history and does not certify the new runtime patch.
 
-- Archive CRC, exact entry scope, loader/dependency metadata, recipe inputs/results, additive tags and icon dimensions.
-- Original public beta asset matches the installed client artifact byte for byte.
-- Dedicated server startup and recipe-manager checks repeated after an unrelated SG Economy update.
-- Legacy Mekanism sawdust converts to FTB Materials saw dust at 1:1, and canonical self-conversion is rejected.
-- Legacy, canonical and mixed 2x2 sawdust stacks resolve to one cardboard box through the actual crafting manager.
-- The client loaded the resource mod and completed a multiplayer world join.
-
-Limitations:
-
-- JEI layout and SCC terminal presentation were not manually verified. The release guarantees the documented recipes and tags, not viewer layout or automatic stock migration.
-- Other packs and dependency versions have not been certified.
-- The environment has unrelated mod errors. Applied Pneumatics menu registration and SG Economy configuration synchronization fixes are separate and are not bundled in this package.
-
-Only sanitized validation statements are published. Raw logs, player identifiers, server addresses and credentials are excluded.
+Optional SCC Machinery absence: two additional runtime checks passed; the mixin is skipped safely and the compatibility recipes remain functional.

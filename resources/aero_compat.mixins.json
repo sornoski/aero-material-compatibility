@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.sornoski.scccompat.mixin",
+  "plugin": "dev.sornoski.scccompat.mixin.CompatibilityMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ProcMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

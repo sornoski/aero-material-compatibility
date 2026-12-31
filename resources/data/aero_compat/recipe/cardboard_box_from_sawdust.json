@@ -24,5 +24,10 @@
   "result": {
     "count": 1,
     "id": "mekanism:cardboard_box"
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "aero_compat:sawdust_enabled"
+    }
+  ]
 }
